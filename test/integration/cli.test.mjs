@@ -1,9 +1,14 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { writeFileSync } from 'node:fs';
+import {
+  readFileSync,
+  readdirSync,
+  writeFileSync,
+} from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { lastPeriod } from '../../scripts/deliver.mjs';
 import {
   fakeRepo,
   human,
@@ -40,6 +45,47 @@ function setUp() {
       encoding: 'utf8',
     });
 }
+
+describe('deliver', () => {
+  it('uses the last full week and month', () => {
+    for (const [cadence, today, from, to] of [
+      ['weekly', '2026-12-21', '2026-12-14', '2026-12-20'],
+      ['weekly', '2026-12-20', '2026-12-07', '2026-12-13'],
+      ['monthly', '2027-01-01', '2026-12-01', '2026-12-31'],
+      ['monthly', '2028-03-31', '2028-02-01', '2028-02-29'],
+    ]) {
+      assert.deepEqual(lastPeriod(cadence, today), { from, to });
+    }
+  });
+
+  it('imports, saves both files and never replaces them', () => {
+    const run = setUp();
+    const to = tempDir();
+    const go = () =>
+      run('deliver', '--cadence', 'weekly', '--to', to);
+    assert.equal(go().status, 0);
+    const files = readdirSync(to);
+    assert.equal(files.length, 2);
+    const json = join(to, files.find((f) => f.endsWith('.json')));
+    const report = JSON.parse(readFileSync(json, 'utf8'));
+    assert.equal(report.schema, 'timelog.report/1');
+    assert.equal(report.sources[0].files_read, 1);
+    writeFileSync(json, 'corrected by hand');
+    assert.equal(go().status, 0);
+    assert.equal(readFileSync(json, 'utf8'), 'corrected by hand');
+  });
+
+  it('fails on a missing folder or a wrong cadence', () => {
+    const run = setUp();
+    const to = tempDir();
+    for (const args of [
+      ['--cadence', 'weekly', '--to', join(to, 'typo')],
+      ['--cadence', 'daily', '--to', to],
+    ]) {
+      assert.equal(run('deliver', ...args).status, 1);
+    }
+  });
+});
 
 const DAY = ['--from', '2026-12-07', '--to', '2026-12-07'];
 

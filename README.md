@@ -68,6 +68,19 @@ Claude Code, use `/timelog:report` with the same flags.
 Attention, window and inputs add up across rows. Agent
 time does not, because two agents can work at once.
 
+### Saving reports on a schedule
+
+```bash
+claudelog deliver --cadence weekly --to /path/to/timesheets
+claudelog deliver --cadence monthly --to /path/to/timesheets
+```
+
+Each imports new sessions first, then saves the last full
+week (Monday to Sunday) or calendar month as JSON and CSV.
+A file that is already there is kept, so running it again
+is safe. Run it from Task Scheduler, cron or similar. It
+works without the hooks.
+
 ## Configuration
 
 All settings are optional. They go in

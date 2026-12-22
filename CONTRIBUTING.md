@@ -19,7 +19,7 @@ npm run lint
 
 ```
 hooks/          Claude Code hook handlers
-scripts/        CLI scripts (report, backfill, group)
+scripts/        CLI scripts (report, backfill, ...)
 lib/            Shared library code
 bin/            CLI entry point (claudelog)
 commands/       Plugin command definitions

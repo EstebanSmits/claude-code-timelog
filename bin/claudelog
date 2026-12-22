@@ -11,7 +11,7 @@ const ROOT = dirname(
 );
 
 const COMMANDS = new Set([
-  'report', 'backfill', 'group',
+  'report', 'backfill', 'group', 'deliver',
 ]);
 
 const DEFAULT_ARGS = ['--week'];
@@ -22,6 +22,7 @@ Commands:
   report     Generate time reports
   backfill   Import historical transcripts
   group      Report repositories as one project
+  deliver    Save last week's or month's report
 
 With no arguments, runs a default report
 (configurable via defaultReport in
