@@ -30,7 +30,7 @@ rewritten time calculation. See
 ## Quick start
 
 ```bash
-git clone <this repository> claude-code-timelog
+git clone https://github.com/EstebanSmits/claude-code-timelog.git
 claude --plugin-dir ./claude-code-timelog
 ```
 
@@ -167,7 +167,9 @@ stored. Logs do contain repository names, tickets and times.
 
 ## Problems and ideas
 
-Open an issue on GitHub.
+Open an issue on [GitHub][issues].
+
+[issues]: https://github.com/EstebanSmits/claude-code-timelog/issues
 
 ## Licence
 

@@ -8,7 +8,7 @@
 ## Setup
 
 ```bash
-git clone <this repository> claude-code-timelog
+git clone https://github.com/EstebanSmits/claude-code-timelog.git
 cd claude-code-timelog
 npm install
 npm test
