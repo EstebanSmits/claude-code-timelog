@@ -14,6 +14,8 @@ documented here. Format follows
   Run `claudelog backfill` to add them to old sessions.
 - `--by-branch`, and a note when a prompt names more than
   one ticket.
+- `--by-tool`, and hours for each tool when a report
+  covers more than one.
 - `claudelog deliver` saves the last full week or month
   in a folder, for use with a scheduler.
 - `conformance/`: sample events and the report they must

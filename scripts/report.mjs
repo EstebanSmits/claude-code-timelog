@@ -23,6 +23,7 @@ Period (days in your time zone):
 Grouping (default: day, repository and ticket):
   --by-day  --by-project  --by-repository
   --by-ticket  --by-model  --by-branch
+  --by-tool
   --timesheet       Project and ticket
   A project is one repository, or a group made with
   "claudelog group".
@@ -55,6 +56,7 @@ const OPTIONS = {
   'by-ticket': flag,
   'by-model': flag,
   'by-branch': flag,
+  'by-tool': flag,
   timesheet: flag,
   project: text,
   repository: text,
@@ -72,6 +74,7 @@ function columnsFor(v) {
     ['ticket', v['by-ticket'] || v.timesheet],
     ['model', v['by-model']],
     ['branch', v['by-branch']],
+    ['tool', v['by-tool']],
   ]
     .filter(([, on]) => on)
     .map(([name]) => name);
@@ -217,6 +220,16 @@ function toText(report) {
     `By limit     ${limits}`,
     '',
   ];
+  if (report.tools.length > 1) {
+    for (const r of report.tools) {
+      out.push(
+        `${r.tool}: ${fmtDur(r.attention_s)} attention ` +
+          `to ${fmtDur(r.window_s)} window, ` +
+          `${fmtDur(r.agent_s)} agent, ${r.inputs} inputs`
+      );
+    }
+    out.push('');
+  }
   if (report.rows.length) {
     out.push(
       table(report.rows),

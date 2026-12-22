@@ -41,6 +41,7 @@ Version 1 is implemented here for Claude Code. It is a proposal for other tools,
   "gap_limit_seconds": 900,
   "sources": [{"tool": "codex", "files_found": 193, "files_read": 193, "files_skipped": 0}],
   "totals": {"attention_s": 0, "window_s": 0, "agent_s": 0, "concurrent_s": 0, "autonomous_s": 0, "elapsed_s": 0, "inputs": 0},
+  "tools": [{"tool": "codex", "attention_s": 0, "window_s": 0, "agent_s": 0, "inputs": 0, "sessions": 0}],
   "rows": [{"date": "2026-12-06", "project": "Acme", "repository": "acme-api", "ticket": "#408", "attention_s": 0, "window_s": 0, "agent_s": 0, "inputs": 0, "sessions": 0}],
   "sensitivity": [{"gap_limit_seconds": 1800, "attention_s": 0, "window_s": 0}],
   "warnings": []
@@ -57,6 +58,7 @@ Version 1 is implemented here for Claude Code. It is a proposal for other tools,
 | `elapsed_s` | Window or AI, each second once |
 
 - Times are whole seconds; round only for display.
+- `tools` splits the totals by tool, by the same rule as rows.
 - Attention and window give each second to one row, so rows add up to the total. AI rows can overlap, so they do not.
 - `files_skipped` must never be hidden. A report that skipped files needs a warning.
 

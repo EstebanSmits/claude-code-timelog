@@ -6,8 +6,8 @@ against them. The numbers in `expected.json` were worked
 out by hand, not copied from a program.
 
 Read `logs/claude-code` and `logs/codex` together, with
-the settings in `expected.json`. Totals, rows and
-sensitivity must match exactly. Warning texts may differ,
+the settings in `expected.json`. Totals, tools, rows
+and sensitivity must match exactly. Warning texts may differ,
 but the two marked cases need a warning.
 
 All times are in Chicago, on 7 and 8 December 2026.

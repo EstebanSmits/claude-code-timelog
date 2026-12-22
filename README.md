@@ -60,7 +60,7 @@ Claude Code, use `/timelog:report` with the same flags.
 |------|--------|
 | `--week`, `--month` | This week (default) or month |
 | `--from`, `--to` | Dates, in your time zone |
-| `--by-day`, `--by-project`, `--by-repository`, `--by-ticket`, `--by-model`, `--by-branch` | Grouping. Can be combined |
+| `--by-day`, `--by-project`, `--by-repository`, `--by-ticket`, `--by-model`, `--by-branch`, `--by-tool` | Grouping. Can be combined |
 | `--timesheet` | Project and ticket |
 | `--project`, `--repository`, `--ticket` | Filter |
 | `--json`, `--csv` | For other programs |
@@ -77,6 +77,10 @@ claudelog deliver --cadence monthly --to /path/to/timesheets
 
 Each imports new sessions first, then saves the last full
 week (Monday to Sunday) or calendar month as JSON and CSV.
+Rows are split by tool. With `logDirs`, the files are
+named `combined-` and cover every tool: the hours of each
+tool add up to the total.
+
 A file that is already there is kept, so running it again
 is safe. Run it from Task Scheduler, cron or similar. It
 works without the hooks.

@@ -34,6 +34,7 @@ it('gives the agreed report for the shared events', () => {
     }
   );
   assert.deepEqual(got.totals, want.totals);
+  assert.deepEqual(got.tools, want.tools);
   assert.deepEqual(got.rows, want.rows);
   for (const w of want.sensitivity) {
     assert.deepEqual(

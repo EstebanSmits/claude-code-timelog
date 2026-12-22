@@ -74,6 +74,8 @@ async function deliver({ cadence, to: folder }) {
       [
         fileURLToPath(new URL('report.mjs', import.meta.url)),
         ...['--from', from, '--to', to, '--json'],
+        ...['--by-day', '--by-project', '--by-repository'],
+        ...['--by-ticket', '--by-tool'],
       ],
       { encoding: 'utf8', maxBuffer: 2 ** 26 }
     )
@@ -86,15 +88,18 @@ async function deliver({ cadence, to: folder }) {
     .slice(0, 16);
   report.exportMetadata = {
     contractVersion: 1,
-    tool: 'claude-code',
     cadence,
     contributor,
     sourceId,
     generatedAt: now.toISOString(),
   };
+  // With logDirs, the report covers other tools too.
+  const name = config.logDirs.length
+    ? 'combined'
+    : 'claude-code';
   const file = join(
     folder,
-    `claude-code-${cadence}-${from}-${to}-${sourceId}`
+    `${name}-${cadence}-${from}-${to}-${sourceId}`
   );
   save(`${file}.json`, JSON.stringify(report, null, 2) + '\n');
   save(`${file}.csv`, toCsv(report.rows) + '\n');

@@ -21,13 +21,16 @@ const BIN = fileURLToPath(
   new URL('../../bin/claudelog', import.meta.url)
 );
 
-function setUp() {
+function setUp(settings = {}) {
   const home = tempDir();
   const dir = tempDir();
   const cwd = fakeRepo().linked;
   writeFileSync(
     join(dir, 'config.json'),
-    '{"timeZone":"America/Chicago"}'
+    JSON.stringify({
+      timeZone: 'America/Chicago',
+      ...settings,
+    })
   );
   writeLines(join(home, '.claude', 'projects', 'p', 's1.jsonl'), [
     human(0, 'fix #408', { cwd }),
@@ -73,6 +76,29 @@ describe('deliver', () => {
     writeFileSync(json, 'corrected by hand');
     assert.equal(go().status, 0);
     assert.equal(readFileSync(json, 'utf8'), 'corrected by hand');
+  });
+
+  it('splits a combined report by tool', () => {
+    const codex = tempDir();
+    writeLines(join(codex, 'history', 'x.jsonl'), [
+      {
+        schema: 'timelog.event/1',
+        ts: '2026-12-07T15:12:00Z',
+        tool: 'codex',
+        session: 'x',
+        event: 'input',
+        actor: 'human',
+        repository: 'main-app',
+      },
+    ]);
+    const run = setUp({ logDirs: [codex] });
+    run('backfill');
+    const r = run('report', ...DAY);
+    assert.match(r.stdout, /claude-code: 5m attention to 9m/);
+    assert.match(r.stdout, /codex: 0m attention to 3m/);
+    const to = tempDir();
+    run('deliver', '--cadence', 'weekly', '--to', to);
+    assert.match(readdirSync(to)[0], /^combined-weekly-/);
   });
 
   it('fails on a missing folder or a wrong cadence', () => {

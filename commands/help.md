@@ -38,6 +38,7 @@ allowed-tools: ""
 | `--by-ticket` | Group by ticket |
 | `--by-model` | Group by model |
 | `--by-branch` | Group by branch |
+| `--by-tool` | Group by tool |
 | `--by-day` | Group by day |
 | `--timesheet` | Project → ticket breakdown |
 | `--from DATE` | Start (YYYY-MM-DD) |
