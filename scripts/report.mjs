@@ -10,6 +10,7 @@ import { TIMELOG_DIR, loadConfig } from '../lib/config.mjs';
 import { dayKeeper, isDay, weekStart } from '../lib/days.mjs';
 import { readEvents } from '../lib/events.mjs';
 import { readGroups } from '../lib/groups.mjs';
+import { addTitles } from '../lib/issues.mjs';
 import { buildReport } from '../lib/report.mjs';
 
 const USAGE = `Usage: report.mjs [options]
@@ -24,6 +25,7 @@ Grouping (default: day, repository and ticket):
   --by-day  --by-project  --by-repository
   --by-ticket  --by-model  --by-branch
   --by-tool
+  --by-issue        Ticket, its repository and evidence
   --timesheet       Project and ticket
   A project is one repository, or a group made with
   "claudelog group".
@@ -34,6 +36,8 @@ Filters:
   --ticket ID       Filter by ticket
 
 Output:
+  --titles          Look up issue titles on GitHub (needs
+                    the gh command; use with --by-issue)
   --json            timelog.report/1 JSON
   --csv             Rows as CSV
   --help            Show this help
@@ -57,6 +61,8 @@ const OPTIONS = {
   'by-model': flag,
   'by-branch': flag,
   'by-tool': flag,
+  'by-issue': flag,
+  titles: flag,
   timesheet: flag,
   project: text,
   repository: text,
@@ -71,7 +77,9 @@ function columnsFor(v) {
     ['date', v['by-day']],
     ['project', v['by-project'] || v.timesheet],
     ['repository', v['by-repository']],
-    ['ticket', v['by-ticket'] || v.timesheet],
+    ['ticket', v['by-ticket'] || v['by-issue'] || v.timesheet],
+    ['ticket_repository', v['by-issue']],
+    ['ticket_source', v['by-issue']],
     ['model', v['by-model']],
     ['branch', v['by-branch']],
     ['tool', v['by-tool']],
@@ -251,7 +259,7 @@ function fail(message) {
   process.exit(2);
 }
 
-function main() {
+async function main() {
   let v;
   try {
     v = parseArgs({ options: OPTIONS }).values;
@@ -303,9 +311,18 @@ function main() {
     sources,
     warnings,
   });
+  if (v.titles) {
+    const { rows, missing } = await addTitles(report.rows);
+    report.rows = rows;
+    if (missing) {
+      report.warnings.push(
+        `${missing} issue titles could not be looked up.`
+      );
+    }
+  }
   if (v.json) console.log(JSON.stringify(report, null, 2));
   else if (v.csv) console.log(toCsv(report.rows));
   else console.log(toText(report));
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) main();
+if (process.argv[1] === fileURLToPath(import.meta.url)) await main();

@@ -14,6 +14,9 @@ documented here. Format follows
   Run `claudelog backfill` to add them to old sessions.
 - `--by-branch`, and a note when a prompt names more than
   one ticket.
+- `--by-issue` shows which repository a ticket is in and
+  the evidence for it. `--titles` adds GitHub titles.
+- `ignoreBranches`, for a folder that stays on one branch.
 - `--by-tool`, and hours for each tool when a report
   covers more than one.
 - `claudelog deliver` saves the last full week or month

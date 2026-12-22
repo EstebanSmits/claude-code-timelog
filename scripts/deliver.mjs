@@ -16,11 +16,13 @@ import { backfill } from './backfill.mjs';
 import { toCsv } from './report.mjs';
 
 const USAGE = `Usage: deliver.mjs --cadence weekly|monthly --to FOLDER
+         [--titles]
 
 Imports new sessions, then saves the report for the last
 full week (Monday to Sunday) or calendar month as JSON and
 CSV. FOLDER is an absolute path that exists. A report that
-is already there is kept.`;
+is already there is kept. --titles looks up issue titles
+on GitHub with the gh command.`;
 
 function lastPeriod(cadence, today) {
   const start =
@@ -49,7 +51,7 @@ function save(file, content) {
   }
 }
 
-async function deliver({ cadence, to: folder }) {
+async function deliver({ cadence, to: folder, titles }) {
   if (!['weekly', 'monthly'].includes(cadence)) {
     throw new Error(USAGE);
   }
@@ -75,7 +77,8 @@ async function deliver({ cadence, to: folder }) {
         fileURLToPath(new URL('report.mjs', import.meta.url)),
         ...['--from', from, '--to', to, '--json'],
         ...['--by-day', '--by-project', '--by-repository'],
-        ...['--by-ticket', '--by-tool'],
+        ...['--by-issue', '--by-tool'],
+        ...(titles ? ['--titles'] : []),
       ],
       { encoding: 'utf8', maxBuffer: 2 ** 26 }
     )
@@ -114,6 +117,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       options: {
         cadence: { type: 'string' },
         to: { type: 'string' },
+        titles: { type: 'boolean' },
         help: { type: 'boolean' },
       },
     });

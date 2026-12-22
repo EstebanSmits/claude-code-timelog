@@ -98,6 +98,9 @@ for all tools.
 - **Overlaps:** attention belongs to the input that ends
   it, and the interval that started first keeps the time.
   The rest of the window belongs to the later input.
+- **Branches:** an event with a branch but no ticket gets
+  one from the branch name when the report is made, by the
+  same rule for every tool.
 - **Projects:** events hold only the repository. `project`
   in a report is the repository, or the user's group for
   it. Groups are applied when the report is made, to

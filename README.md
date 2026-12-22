@@ -61,6 +61,8 @@ Claude Code, use `/timelog:report` with the same flags.
 | `--week`, `--month` | This week (default) or month |
 | `--from`, `--to` | Dates, in your time zone |
 | `--by-day`, `--by-project`, `--by-repository`, `--by-ticket`, `--by-model`, `--by-branch`, `--by-tool` | Grouping. Can be combined |
+| `--by-issue` | Ticket, the repository it is in, and the evidence |
+| `--titles` | With `--by-issue`: titles from GitHub |
 | `--timesheet` | Project and ticket |
 | `--project`, `--repository`, `--ticket` | Filter |
 | `--json`, `--csv` | For other programs |
@@ -77,7 +79,8 @@ claudelog deliver --cadence monthly --to /path/to/timesheets
 
 Each imports new sessions first, then saves the last full
 week (Monday to Sunday) or calendar month as JSON and CSV.
-Rows are split by tool. With `logDirs`, the files are
+Rows are split by tool and show the evidence for each
+ticket. Add `--titles` for issue titles from GitHub. With `logDirs`, the files are
 named `combined-` and cover every tool: the hours of each
 tool add up to the total.
 
@@ -97,6 +100,7 @@ All settings are optional. They go in
 | `timeZone` | Your computer's | Decides where a day starts |
 | `ticketPrefixes` | `[]` | For IDs such as `BAN-123` |
 | `ticketFromBranch` | `true` | Use the branch name for tickets |
+| `ignoreBranches` | `[]` | Branches that say nothing about the work |
 | `folders` | `[]` | Names folders that no longer exist |
 | `logDirs` | `[]` | More log folders to include |
 | `defaultReport` | `["--week"]` | Flags for plain `claudelog` |
@@ -145,8 +149,17 @@ These are found without configuration:
 
 A ticket stays with the session until a prompt names
 another one. If a folder stays on one branch, unrelated
-work gets that ticket. Reports say how much time rests
-only on branch names.
+work gets that ticket. Put such a branch in
+`ignoreBranches`. Reports say how much time rests only on
+branch names.
+
+`--by-issue` shows the evidence for each ticket:
+
+| `ticket_source` | Meaning |
+|---|---|
+| `prompt` | Named in that prompt |
+| `branch` | From the branch name |
+| `earlier_prompt` | Named earlier in the session. Wrong if you changed subject |
 
 ## How it works
 
@@ -171,7 +184,8 @@ that are in [conformance](conformance/README.md).
 
 ## Privacy
 
-Everything stays on your computer. Prompt text is read to
+Everything stays on your computer, unless you use
+`--titles`: that asks GitHub for the issues by number. Prompt text is read to
 decide who sent it and which ticket it names. It is never
 stored. Logs do contain repository and branch names, tickets and times.
 
