@@ -20,7 +20,20 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/timelog.mjs\""
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/timelog.mjs\"",
+            "async": true
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/timelog.mjs\"",
+            "async": true,
+            "timeout": 120
           }
         ]
       }

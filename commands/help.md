@@ -32,7 +32,8 @@ allowed-tools: ""
 |------|-------------|
 | `--week` | This week (default) |
 | `--month` | This month |
-| `--by-project` | Group by project (default) |
+| `--by-project` | Group by project |
+| `--by-repository` | Group by repository |
 | `--by-ticket` | Group by ticket |
 | `--by-model` | Group by model |
 | `--by-day` | Group by day |
@@ -42,6 +43,7 @@ allowed-tools: ""
 | `--project NAME` | Filter by project |
 | `--ticket ID` | Filter by ticket |
 | `--json` | JSON output |
+| `--csv` | CSV output |
 
 ## Configuration
 
@@ -49,8 +51,8 @@ Edit `${CLAUDE_TIMELOG_DIR}/config.json`:
 
 ```json
 {
-  "breakThreshold": 1800,
-  "ticketPatterns": ["([A-Z][A-Z0-9]+-\\d+)"],
-  "projectSource": "git-root"
+  "breakThreshold": 900,
+  "timeZone": "America/Chicago",
+  "ticketPrefixes": ["BAN"]
 }
 ```

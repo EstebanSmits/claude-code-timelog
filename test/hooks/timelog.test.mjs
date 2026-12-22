@@ -1,391 +1,94 @@
 import { describe, it } from 'node:test';
-import { strict as assert }
-  from 'node:assert';
-import {
-  mkdtempSync,
-  writeFileSync,
-  rmSync,
-} from 'node:fs';
-import { tmpdir } from 'node:os';
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { execSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+import { readEvents } from '../../lib/events.mjs';
 import {
-  detectProjectFromCwd,
-  detectTicket,
-  readTail,
-  stripNulls,
-  TAIL_BYTES,
-} from '../../hooks/timelog.mjs';
-import { DEFAULT_CONFIG }
-  from '../helpers/fixtures.mjs';
+  fakeRepo,
+  human,
+  reply,
+  tempDir,
+  writeLines,
+} from '../helpers.mjs';
 
-describe('hooks/timelog', () => {
-  describe('detectProjectFromCwd', () => {
-    describe('WHEN projectSource is cwd', () => {
-      it('returns basename of cwd', () => {
-        const cfg = {
-          ...DEFAULT_CONFIG,
-          projectSource: 'cwd',
-        };
-        const result = detectProjectFromCwd(
-          '/home/ed/projects/my-app',
-          cfg
-        );
-        assert.strictEqual(
-          result,
-          'my-app'
-        );
-      });
+const HOOK = fileURLToPath(
+  new URL('../../hooks/timelog.mjs', import.meta.url)
+);
+
+function fire(dir, input) {
+  return spawnSync(process.execPath, [HOOK], {
+    input:
+      typeof input === 'string' ? input : JSON.stringify(input),
+    env: { ...process.env, CLAUDE_TIMELOG_DIR: dir },
+    encoding: 'utf8',
+  });
+}
+
+describe('hook', () => {
+  it('records a prompt without its text', () => {
+    const dir = tempDir();
+    const { linked } = fakeRepo();
+    const run = fire(dir, {
+      hook_event_name: 'UserPromptSubmit',
+      session_id: 's1',
+      cwd: linked,
+      prompt: 'open https://x.test/?sig=SECRET',
     });
-
-    describe('WHEN projectSource is ' +
-      'git-root', () => {
-        it('returns git root basename when ' +
-          'in git repo', () => {
-            const tmpDir = mkdtempSync(
-              join(tmpdir(), 'git-test-')
-            );
-            try {
-              execSync(
-                'git init',
-                { cwd: tmpDir }
-              );
-              const cfg = {
-                ...DEFAULT_CONFIG,
-                projectSource: 'git-root',
-              };
-              const result =
-                detectProjectFromCwd(
-                  tmpDir,
-                  cfg
-                );
-              assert.strictEqual(
-                result,
-                tmpDir.split('/').pop()
-              );
-            } finally {
-              rmSync(tmpDir, {
-                recursive: true,
-                force: true,
-              });
-            }
-          });
-
-        it('falls back to basename when not ' +
-          'in git repo', () => {
-            const tmpDir = mkdtempSync(
-              join(tmpdir(), 'no-git-')
-            );
-            try {
-              const cfg = {
-                ...DEFAULT_CONFIG,
-                projectSource: 'git-root',
-              };
-              const result =
-                detectProjectFromCwd(
-                  tmpDir,
-                  cfg
-                );
-              assert.strictEqual(
-                result,
-                tmpDir.split('/').pop()
-              );
-            } finally {
-              rmSync(tmpDir, {
-                recursive: true,
-                force: true,
-              });
-            }
-          });
-
-        it('falls back to basename when git ' +
-          'command fails', () => {
-            const cfg = {
-              ...DEFAULT_CONFIG,
-              projectSource: 'git-root',
-            };
-            const result =
-              detectProjectFromCwd(
-                '/nonexistent/path',
-                cfg
-              );
-            assert.strictEqual(result, 'path');
-          });
-      });
+    assert.equal(run.status, 0);
+    // Anything on stdout would be added to the prompt.
+    assert.equal(run.stdout, '');
+    const live = join(dir, 'live');
+    const raw = readFileSync(
+      join(live, readdirSync(live)[0]),
+      'utf8'
+    );
+    assert.ok(!raw.includes('SECRET'));
+    const e = JSON.parse(raw);
+    assert.equal(e.repository, 'main-app');
+    assert.equal(e.ticket, '#349');
+    assert.equal(e.actor, 'human');
   });
 
-  describe('detectTicket', () => {
-    it('returns null when not in git repo',
-      () => {
-        const tmpDir = mkdtempSync(
-          join(tmpdir(), 'no-git-')
-        );
-        try {
-          const result = detectTicket(
-            tmpDir,
-            DEFAULT_CONFIG
-          );
-          assert.strictEqual(result, null);
-        } finally {
-          rmSync(tmpDir, {
-            recursive: true,
-            force: true,
-          });
-        }
-      });
-
-    it('returns null when on branch with ' +
-      'no ticket pattern', () => {
-        const tmpDir = mkdtempSync(
-          join(tmpdir(), 'git-test-')
-        );
-        try {
-          execSync(
-            'git init',
-            { cwd: tmpDir }
-          );
-          execSync(
-            'git config user.name "Test"',
-            { cwd: tmpDir }
-          );
-          execSync(
-            'git config user.email ' +
-            '"test@test.com"',
-            { cwd: tmpDir }
-          );
-          writeFileSync(
-            join(tmpDir, 'file.txt'),
-            'content'
-          );
-          execSync(
-            'git add .',
-            { cwd: tmpDir }
-          );
-          execSync(
-            'git commit -m "Initial"',
-            { cwd: tmpDir }
-          );
-
-          const result = detectTicket(
-            tmpDir,
-            DEFAULT_CONFIG
-          );
-          assert.strictEqual(result, null);
-        } finally {
-          rmSync(tmpDir, {
-            recursive: true,
-            force: true,
-          });
-        }
-      });
-
-    it('returns ticket when branch name ' +
-      'matches pattern', () => {
-        const tmpDir = mkdtempSync(
-          join(tmpdir(), 'git-test-')
-        );
-        try {
-          execSync(
-            'git init',
-            { cwd: tmpDir }
-          );
-          execSync(
-            'git config user.name "Test"',
-            { cwd: tmpDir }
-          );
-          execSync(
-            'git config user.email ' +
-            '"test@test.com"',
-            { cwd: tmpDir }
-          );
-          writeFileSync(
-            join(tmpDir, 'file.txt'),
-            'content'
-          );
-          execSync(
-            'git add .',
-            { cwd: tmpDir }
-          );
-          execSync(
-            'git commit -m "Initial"',
-            { cwd: tmpDir }
-          );
-          execSync(
-            'git checkout -b ' +
-            'feature/BAN-789-fix',
-            { cwd: tmpDir }
-          );
-
-          const result = detectTicket(
-            tmpDir,
-            DEFAULT_CONFIG
-          );
-          assert.strictEqual(
-            result,
-            'BAN-789'
-          );
-        } finally {
-          rmSync(tmpDir, {
-            recursive: true,
-            force: true,
-          });
-        }
-      });
-
-    it('returns null when git command ' +
-      'fails', () => {
-        const result = detectTicket(
-          '/nonexistent/path',
-          DEFAULT_CONFIG
-        );
-        assert.strictEqual(result, null);
-      });
+  it('marks automatic prompts as automated', () => {
+    const dir = tempDir();
+    fire(dir, {
+      hook_event_name: 'UserPromptSubmit',
+      session_id: 's1',
+      cwd: dir,
+      prompt: '<task-notification>done</task-notification>',
+    });
+    assert.equal(readEvents([dir]).events[0].actor, 'automated');
   });
 
-  describe('readTail', () => {
-    it('reads last bytes of file', () => {
-      const tmpDir = mkdtempSync(
-        join(tmpdir(), 'read-test-')
-      );
-      try {
-        const file =
-          join(tmpDir, 'test.txt');
-        const content =
-          'a'.repeat(100);
-        writeFileSync(file, content);
-
-        const result = readTail(file);
-        assert.strictEqual(
-          result.length,
-          100
-        );
-        assert.strictEqual(result, content);
-      } finally {
-        rmSync(tmpDir, {
-          recursive: true,
-          force: true,
-        });
-      }
+  it('imports the session and subagents after a turn', () => {
+    const dir = tempDir();
+    const logs = tempDir();
+    const transcript = writeLines(join(logs, 's1.jsonl'), [
+      human(0, 'go'),
+      reply(5),
+    ]);
+    writeLines(join(logs, 's1', 'subagents', 'agent-a.jsonl'), [
+      human(1, 'sub', { isSidechain: true }),
+      reply(2),
+    ]);
+    const run = fire(dir, {
+      hook_event_name: 'Stop',
+      session_id: 's1',
+      cwd: logs,
+      transcript_path: transcript,
     });
-
-    it('returns empty string for ' +
-      'nonexistent file', () => {
-        const result = readTail(
-          '/nonexistent/file.txt'
-        );
-        assert.strictEqual(result, '');
-      });
-
-    it('reads whole file when smaller ' +
-      'than TAIL_BYTES', () => {
-        const tmpDir = mkdtempSync(
-          join(tmpdir(), 'read-test-')
-        );
-        try {
-          const file =
-            join(tmpDir, 'small.txt');
-          const content = 'small content';
-          writeFileSync(file, content);
-
-          const result = readTail(file);
-          assert.strictEqual(result, content);
-        } finally {
-          rmSync(tmpDir, {
-            recursive: true,
-            force: true,
-          });
-        }
-      });
-
-    it('reads only tail when file larger ' +
-      'than TAIL_BYTES', () => {
-        const tmpDir = mkdtempSync(
-          join(tmpdir(), 'read-test-')
-        );
-        try {
-          const file =
-            join(tmpDir, 'large.txt');
-          const content =
-            'x'.repeat(TAIL_BYTES + 1000);
-          writeFileSync(file, content);
-
-          const result = readTail(file);
-          assert.strictEqual(
-            result.length,
-            TAIL_BYTES
-          );
-          assert.ok(
-            result.startsWith('x')
-          );
-          assert.ok(
-            result.endsWith('x')
-          );
-        } finally {
-          rmSync(tmpDir, {
-            recursive: true,
-            force: true,
-          });
-        }
-      });
+    assert.equal(run.stderr, '');
+    const { events } = readEvents([dir]);
+    assert.equal(
+      events.filter((e) => e.actor === 'human').length,
+      1
+    );
+    assert.ok(events.some((e) => e.parent_session === 's1'));
   });
 
-  describe('stripNulls', () => {
-    it('removes null values', () => {
-      const obj = {
-        a: 1,
-        b: null,
-        c: 'test',
-      };
-      const result = stripNulls(obj);
-      assert.deepEqual(result, {
-        a: 1,
-        c: 'test',
-      });
-    });
-
-    it('removes undefined values', () => {
-      const obj = {
-        a: 1,
-        b: undefined,
-        c: 'test',
-      };
-      const result = stripNulls(obj);
-      assert.deepEqual(result, {
-        a: 1,
-        c: 'test',
-      });
-    });
-
-    it('keeps falsy values like 0, ' +
-      'empty string, false', () => {
-        const obj = {
-          zero: 0,
-          empty: '',
-          bool: false,
-          nul: null,
-        };
-        const result = stripNulls(obj);
-        assert.deepEqual(result, {
-          zero: 0,
-          empty: '',
-          bool: false,
-        });
-      });
-
-    it('returns empty object when all ' +
-      'values null', () => {
-        const obj = {
-          a: null,
-          b: undefined,
-        };
-        const result = stripNulls(obj);
-        assert.deepEqual(result, {});
-      });
-
-    it('handles empty object', () => {
-      const obj = {};
-      const result = stripNulls(obj);
-      assert.deepEqual(result, {});
-    });
+  it('never fails the session on bad input', () => {
+    assert.equal(fire(tempDir(), 'not json').status, 0);
   });
 });

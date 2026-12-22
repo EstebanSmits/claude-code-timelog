@@ -18,14 +18,12 @@ Generate a timelog report using the arguments provided.
 
 2. The script accepts these flags:
    - `--week` (default) or `--month`
-   - `--by-project` (default if none set)
-   - `--by-ticket` to group by ticket
-   - `--by-model` to group by model
-   - `--from YYYY-MM-DD` custom start
-   - `--to YYYY-MM-DD` custom end
-   - `--project NAME` filter by project
-   - `--json` for JSON output
-   Multiple `--by-*` flags can combine.
+   - `--from YYYY-MM-DD` and `--to YYYY-MM-DD`
+   - `--by-day`, `--by-project`, `--by-repository`,
+     `--by-ticket`, `--by-model` (can be combined)
+   - `--timesheet` for project and ticket
+   - `--project NAME` and `--ticket ID` to filter
+   - `--json` or `--csv`
 
 3. Present the output to the user.
 
@@ -37,6 +35,11 @@ Generate a timelog report using the arguments provided.
 
 ## What it shows
 
-- Total sessions, prompts, active time
-- Breakdown by project/ticket/model (if requested)
-- Session durations (SessionStart → SessionEnd timestamps)
+- **Attention**: time from Claude's last activity to the
+  user's next input. The amount the logs support.
+- **Window**: attention plus the time between inputs.
+  An upper estimate.
+- **Agent**: time Claude was working.
+
+Give the user's time as the range from attention to
+window, and pass on any notes the report prints.

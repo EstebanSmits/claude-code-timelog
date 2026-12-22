@@ -1,7 +1,7 @@
 {
   "name": "timelog",
-  "version": "0.3.0",
-  "description": "Automatic time tracking for Claude Code sessions. Logs project, ticket, and prompt data as JSONL for timesheet reconstruction.",
+  "version": "0.4.0",
+  "description": "Automatic time tracking for Claude Code sessions. Separates your time from agent time, by project and ticket. Never stores prompt text.",
   "license": "Apache-2.0",
   "keywords": [
     "time-tracking",

@@ -1,9 +1,13 @@
 {
-  "ticketPatterns": [
-    "([A-Z][A-Z0-9]+-\\d+)",
-    "#(\\d+)"
+  "breakThreshold": 900,
+  "timeZone": "America/Chicago",
+  "ticketPrefixes": ["BAN", "PROJ"],
+  "projects": [
+    { "repository": "acme-api", "project": "Acme" },
+    {
+      "path": "/home/me/worktrees/acme-",
+      "repository": "acme-api"
+    }
   ],
-  "projectSource": "git-root",
-  "projectPattern": "projects/(?:active/)?([^/]+)",
   "defaultReport": ["--week"]
 }

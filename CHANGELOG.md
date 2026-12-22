@@ -8,6 +8,58 @@ documented here. Format follows
 
 ## [Unreleased]
 
+## [0.4.0]
+
+Fork of [RemoteCTO/claude-code-timelog][up] 0.3.0.
+The time calculation, log format, transcript import
+and project detection were rewritten.
+
+[up]: https://github.com/RemoteCTO/claude-code-timelog
+
+### Changed (breaking)
+
+- Reports show **attention**, **window** and **agent**
+  time instead of one "active" number.
+- New log format, `timelog.event/1`. Logs from earlier
+  versions are left alone but not used. Run
+  `claudelog backfill` to rebuild them.
+- `breakThreshold` defaults to 15 minutes, not 30.
+  Reports also show 5, 10 and 30.
+- `ticketPrefixes` replaces `ticketPatterns`.
+  `projects` replaces `projectPattern` and
+  `projectSource`.
+- `--json` returns `timelog.report/1`.
+
+### Added
+
+- The session transcript is imported after every turn.
+- `--by-repository`, `--csv`, the `timeZone` and
+  `logDirs` settings, and notes on weak or missing data.
+
+### Fixed
+
+- Days follow your time zone. A one-day report covers
+  one day.
+- Parallel sessions are no longer counted twice.
+- Scheduled tasks, notifications, summaries and other
+  sessions no longer count as your prompts.
+- Prompts after app context, prompts sent while Claude
+  works, and answers to questions are no longer missed.
+- `UTF-8` and similar words are not tickets. GitHub
+  issues are found without configuration.
+- Worktrees belong to their main repository.
+- File paths are recognised on Windows, also inside
+  shell commands.
+- Importing again, or after live logging, no longer
+  doubles prompts.
+- `--by-model` works.
+
+### Security
+
+- Prompt text is never stored.
+
+## Changes made before the fork
+
 ### Added
 
 - Default report: `claudelog` with no arguments

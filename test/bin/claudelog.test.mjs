@@ -177,7 +177,12 @@ describe('bin/claudelog', () => {
     });
 
     it('runs backfill without error', () => {
-      const r = run(['backfill']);
+      // An empty home, not the developer's own.
+      const r = run(['backfill'], {
+        ...makeEnv(),
+        HOME: TEST_DIR,
+        USERPROFILE: TEST_DIR,
+      });
       assert.equal(r.status, 0);
     });
   });
