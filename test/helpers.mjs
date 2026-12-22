@@ -24,7 +24,6 @@ function ev(min, event, over = {}) {
     session: 's1',
     event,
     actor: event === 'input' ? 'human' : 'agent',
-    project: 'app',
     repository: 'app',
     ...over,
   };

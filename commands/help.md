@@ -13,12 +13,13 @@ allowed-tools: ""
 |---------|-------------|
 | `/timelog:report` | Generate time reports |
 | `/timelog:backfill` | Import existing sessions |
+| `/timelog:group` | Optional: report repositories as one project |
 | `/timelog:help` | Show this help |
 
 ## Report Examples
 
 ```
-/timelog:report --week --by-project
+/timelog:report --week --by-repository
 /timelog:report --month --by-ticket
 /timelog:report --timesheet
 /timelog:report --from 2026-02-01 --to 2026-02-14
@@ -32,7 +33,7 @@ allowed-tools: ""
 |------|-------------|
 | `--week` | This week (default) |
 | `--month` | This month |
-| `--by-project` | Group by project |
+| `--by-project` | Group by project (a repository, or your group) |
 | `--by-repository` | Group by repository |
 | `--by-ticket` | Group by ticket |
 | `--by-model` | Group by model |
@@ -41,6 +42,7 @@ allowed-tools: ""
 | `--from DATE` | Start (YYYY-MM-DD) |
 | `--to DATE` | End (YYYY-MM-DD) |
 | `--project NAME` | Filter by project |
+| `--repository NAME` | Filter by repository |
 | `--ticket ID` | Filter by ticket |
 | `--json` | JSON output |
 | `--csv` | CSV output |

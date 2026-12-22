@@ -26,15 +26,23 @@ and project detection were rewritten.
 - `breakThreshold` defaults to 15 minutes, not 30.
   Reports also show 5, 10 and 30.
 - `ticketPrefixes` replaces `ticketPatterns`.
-  `projects` replaces `projectPattern` and
-  `projectSource`.
+  `projectPattern` and `projectSource` are gone:
+  repositories are found without configuration.
+- The default report is by day, repository and ticket.
 - `--json` returns `timelog.report/1`.
 
 ### Added
 
 - The session transcript is imported after every turn.
-- `--by-repository`, `--csv`, the `timeZone` and
-  `logDirs` settings, and notes on weak or missing data.
+- Optional groups: `claudelog group` and
+  `/timelog:group` report several repositories as one
+  project.
+- `--by-repository`, `--repository`, `--csv`, the `timeZone`,
+  `folders` and `logDirs` settings, and notes on weak or missing data.
+
+### Removed
+
+- `SECURITY.md`. Report every problem as a GitHub issue.
 
 ### Fixed
 

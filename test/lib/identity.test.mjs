@@ -5,7 +5,6 @@ import {
   branchOf,
   normalisePath,
   pathsInToolInput,
-  projectOf,
   repositoryOf,
 } from '../../lib/identity.mjs';
 import { config, fakeRepo } from '../helpers.mjs';
@@ -31,12 +30,9 @@ describe('repositoryOf', () => {
 
   it('maps folders that no longer exist', () => {
     const cfg = config({
-      projects: [
-        { path: '/gone/wt', repository: 'app', project: 'Client' },
-      ],
+      folders: [{ path: '/gone/wt', repository: 'app' }],
     });
     assert.equal(repositoryOf('/gone/wt-3/a.js', cfg), 'app');
-    assert.equal(projectOf('app', cfg), 'Client');
   });
 
   it('returns null outside any repository', () => {

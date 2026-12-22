@@ -9,6 +9,7 @@ import { parseArgs } from 'node:util';
 import { TIMELOG_DIR, loadConfig } from '../lib/config.mjs';
 import { dayKeeper, isDay, weekStart } from '../lib/days.mjs';
 import { readEvents } from '../lib/events.mjs';
+import { readGroups } from '../lib/groups.mjs';
 import { buildReport } from '../lib/report.mjs';
 
 const USAGE = `Usage: report.mjs [options]
@@ -19,13 +20,16 @@ Period (days in your time zone):
   --from DATE       Start date (YYYY-MM-DD)
   --to DATE         End date (YYYY-MM-DD)
 
-Grouping (default: day, project and ticket):
+Grouping (default: day, repository and ticket):
   --by-day  --by-project  --by-repository
   --by-ticket  --by-model
   --timesheet       Project and ticket
+  A project is one repository, or a group made with
+  "claudelog group".
 
 Filters:
   --project NAME    Filter by project
+  --repository NAME Filter by repository
   --ticket ID       Filter by ticket
 
 Output:
@@ -52,6 +56,7 @@ const OPTIONS = {
   'by-model': flag,
   timesheet: flag,
   project: text,
+  repository: text,
   ticket: text,
   json: flag,
   csv: flag,
@@ -71,7 +76,7 @@ function columnsFor(v) {
   if (picked.length) return picked;
   return v.json || v.csv
     ? ['date', 'project', 'repository', 'ticket']
-    : ['date', 'project', 'ticket'];
+    : ['date', 'repository', 'ticket'];
 }
 
 function periodFor(v, today) {
@@ -248,6 +253,12 @@ function main() {
     }
   }
   const config = loadConfig();
+  let groups;
+  try {
+    groups = readGroups(TIMELOG_DIR);
+  } catch (err) {
+    fail(err.message);
+  }
   const today = dayKeeper(config.timeZone).dayOf(Date.now());
   const period = periodFor(v, today);
   if (period.from > period.to) fail('--from is after --to.');
@@ -269,7 +280,9 @@ function main() {
   }
   const report = buildReport(events, config, {
     ...period,
+    groups,
     project: v.project,
+    repository: v.repository,
     ticket: v.ticket,
     columns: columnsFor(v),
     sources,

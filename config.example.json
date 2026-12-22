@@ -2,8 +2,7 @@
   "breakThreshold": 900,
   "timeZone": "America/Chicago",
   "ticketPrefixes": ["BAN", "PROJ"],
-  "projects": [
-    { "repository": "acme-api", "project": "Acme" },
+  "folders": [
     {
       "path": "/home/me/worktrees/acme-",
       "repository": "acme-api"

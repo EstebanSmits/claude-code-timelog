@@ -15,7 +15,7 @@ describe('validateConfig', () => {
       breakThreshold: -1,
       timeZone: 'Mars/Base',
       ticketPrefixes: ['(x+)+'],
-      projects: [{ path: '/x' }],
+      folders: [{ path: '/x' }],
     });
     for (const k of Object.keys(DEFAULT_CONFIG)) {
       assert.deepEqual(c[k], DEFAULT_CONFIG[k]);

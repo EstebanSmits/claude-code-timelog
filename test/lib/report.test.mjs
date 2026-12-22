@@ -34,7 +34,7 @@ describe('buildReport', () => {
   });
 
   it('has rows that add up to the totals', () => {
-    const b = { session: 's2', project: 'b', repository: 'b' };
+    const b = { session: 's2', repository: 'b' };
     const r = report([
       ev(0, 'input'),
       ev(1, 'input', b),
@@ -52,7 +52,7 @@ describe('buildReport', () => {
   });
 
   it('filters without changing how time was shared', () => {
-    const b = { session: 's2', project: 'b' };
+    const b = { session: 's2', repository: 'b' };
     const events = [
       ev(0, 'input'),
       ev(2, 'input', b),
@@ -63,6 +63,33 @@ describe('buildReport', () => {
     );
     const only = report(events, { project: 'b' });
     assert.equal(only.totals.window_s, whole.window_s);
+  });
+
+  it('adds groups without changing repository rows', () => {
+    const events = [
+      ev(0, 'input'),
+      ev(2, 'input', { session: 's2', repository: 'b' }),
+      ev(6, 'input'),
+      ev(8, 'input', { session: 's3', repository: 'c' }),
+    ];
+    const groups = new Map([['Both', ['app', 'b']]]);
+    const by = (column, g) =>
+      report(events, { columns: [column], groups: g });
+    assert.deepEqual(
+      by('repository', groups),
+      by('repository')
+    );
+    assert.deepEqual(
+      by('project', groups).rows.map((r) => [
+        r.project,
+        r.window_s,
+      ]),
+      [['Both', 360], ['c', 120]]
+    );
+    const only = (filter) =>
+      report(events, { groups, ...filter }).totals.inputs;
+    assert.equal(only({ project: 'both' }), 3);
+    assert.equal(only({ repository: 'app' }), 2);
   });
 
   it('shows how much the limit matters', () => {

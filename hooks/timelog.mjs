@@ -14,7 +14,6 @@ import { appendLive } from '../lib/events.mjs';
 import {
   branchOf,
   folderName,
-  projectOf,
   repositoryOf,
 } from '../lib/identity.mjs';
 import { importSession } from '../lib/import.mjs';
@@ -37,7 +36,6 @@ function buildEvent(input, config, now = new Date()) {
     session: input.session_id,
     turn: input.prompt_id,
     ...kind,
-    project: projectOf(repository, config),
     repository,
     model: input.model,
     source: 'live',

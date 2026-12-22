@@ -8,7 +8,7 @@
 ## Setup
 
 ```bash
-git clone https://github.com/RemoteCTO/claude-code-timelog.git
+git clone <this repository> claude-code-timelog
 cd claude-code-timelog
 npm install
 npm test
@@ -19,7 +19,7 @@ npm run lint
 
 ```
 hooks/          Claude Code hook handlers
-scripts/        CLI scripts (report, backfill)
+scripts/        CLI scripts (report, backfill, group)
 lib/            Shared library code
 bin/            CLI entry point (claudelog)
 commands/       Plugin command definitions

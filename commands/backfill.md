@@ -29,7 +29,7 @@ Process all existing Claude Code session transcripts and generate timelog entrie
 ## When to use this
 
 - First-time setup: backfill all historical sessions
-- After changing ticket or project settings: re-run to update logs
+- After changing ticket or folder settings: re-run to update logs
 - After changing `CLAUDE_TIMELOG_DIR`: regenerate logs in new location
 
 ## Notes

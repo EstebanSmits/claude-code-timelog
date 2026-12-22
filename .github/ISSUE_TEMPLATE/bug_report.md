@@ -23,15 +23,16 @@ What you expected to happen.
 - OS: [e.g., macOS 14.2, Ubuntu 22.04]
 - Node.js version: [e.g., 18.19.0, 22.0.0]
 - Claude Code version: [e.g., 1.0.33]
-- Plugin version: [e.g., 0.3.0]
+- Plugin version: [e.g., 0.4.0]
 
 ## Logs
 
 If applicable, include:
 
 - Report output or error messages
-- Contents of `~/.claude/timelog/` (redact
-  any sensitive prompt text)
+- Lines from `~/.claude/timelog/`. Issues are
+  public, so remove private repository, branch
+  and ticket names first
 
 ```
 Paste logs here

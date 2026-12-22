@@ -27,7 +27,7 @@ describe('timeline', () => {
   });
 
   it('never exceeds clock time with parallel sessions', () => {
-    const two = { session: 's2', project: 'other' };
+    const two = { session: 's2', repository: 'other' };
     const m = minutes([
       ev(0, 'input'),
       ev(0, 'input', two),

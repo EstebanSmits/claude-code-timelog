@@ -79,6 +79,22 @@ describe('claudelog', () => {
     );
   });
 
+  it('groups old sessions without a new import', () => {
+    const run = setUp();
+    run('backfill');
+    const add = run('group', 'add', 'My App', 'main-app', 'typo');
+    assert.match(add.stderr, /no time is logged for "typo"/);
+    assert.match(
+      run('report', ...DAY, '--by-project').stdout,
+      /My App/
+    );
+    assert.doesNotMatch(run('report', ...DAY).stdout, /My App/);
+    run('group', 'remove', 'main-app', 'typo');
+    assert.match(run('group').stdout, /No groups/);
+    assert.equal(run('group', 'remove', 'main-app').status, 2);
+    assert.equal(run('group', 'nope').status, 2);
+  });
+
   it('refuses bad dates and unknown flags', () => {
     const run = setUp();
     assert.equal(run('report', '--from', '2026-02-31').status, 2);

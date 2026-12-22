@@ -7,7 +7,7 @@ Version 1 is implemented here for Claude Code. It is a proposal for other tools,
 ## 1. Events (one JSON object per line)
 
 ```json
-{"schema":"timelog.event/1","id":"claude-code:EVENT_ID","ts":"2026-12-06T23:09:12.000Z","tool":"claude-code","session":"SESSION","parent_session":null,"turn":"TURN","event":"input","actor":"human","input_type":"prompt","project":"Acme","repository":"acme-api","ticket":"#408","ticket_source":"branch","model":null,"source":"live","quality":"observed"}
+{"schema":"timelog.event/1","id":"claude-code:EVENT_ID","ts":"2026-12-06T23:09:12.000Z","tool":"claude-code","session":"SESSION","parent_session":null,"turn":"TURN","event":"input","actor":"human","input_type":"prompt","repository":"acme-api","ticket":"#408","ticket_source":"branch","model":null,"source":"live","quality":"observed"}
 ```
 
 | Field | Values | Why |
@@ -20,7 +20,7 @@ Version 1 is implemented here for Claude Code. It is a proposal for other tools,
 | `event` | `session_start`, `input`, `agent_activity`, `agent_end`, `session_end` | See below |
 | `actor` | `human`, `automated`, `agent` | The largest source of wrong prompt counts |
 | `input_type` | `prompt`, `answer`, `rejection`, `interruption`, `scheduled`, `notification`, `handoff`, or null | Shows why something was counted |
-| `project`, `repository` | Names; `project` can group repositories | Worktrees use the main repository's name |
+| `repository` | Name, or the folder name outside a repository | Worktrees use the main repository's name |
 | `ticket`, `ticket_source` | `#408` or `ABC-123`; `prompt`, `earlier_prompt`, `branch` or null | Shows weak matches |
 | `model` | Name or null | |
 | `source`, `quality` | `live` or `history`; `observed` or `inferred` | Shows what to trust |
@@ -67,5 +67,9 @@ Version 1 is implemented here for Claude Code. It is a proposal for other tools,
 - **Overlaps:** attention belongs to the input that ends
   it, and the interval that started first keeps the time.
   The rest of the window belongs to the later input.
+- **Projects:** events hold only the repository. `project`
+  in a report is the repository, or the user's group for
+  it. Groups are applied when the report is made, to
+  events from every tool.
 
 CSV uses the same names as the `rows` fields, in the same order.

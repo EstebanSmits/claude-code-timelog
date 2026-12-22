@@ -11,7 +11,7 @@ const ROOT = dirname(
 );
 
 const COMMANDS = new Set([
-  'report', 'backfill',
+  'report', 'backfill', 'group',
 ]);
 
 const DEFAULT_ARGS = ['--week'];
@@ -21,6 +21,7 @@ const USAGE = `Usage: claudelog [command] [options]
 Commands:
   report     Generate time reports
   backfill   Import historical transcripts
+  group      Report repositories as one project
 
 With no arguments, runs a default report
 (configurable via defaultReport in

@@ -2,8 +2,8 @@
 
 Automatic time tracking plugin for
 [Claude Code](https://code.claude.com/). It separates
-**your time** from **agent time**, by project, repository
-and ticket.
+**your time** from **agent time**, by repository and
+ticket.
 
 A fork of [RemoteCTO/claude-code-timelog][up] with a
 rewritten time calculation. See
@@ -62,7 +62,7 @@ Claude Code, use `/timelog:report` with the same flags.
 | `--from`, `--to` | Dates, in your time zone |
 | `--by-day`, `--by-project`, `--by-repository`, `--by-ticket`, `--by-model` | Grouping. Can be combined |
 | `--timesheet` | Project and ticket |
-| `--project`, `--ticket` | Filter |
+| `--project`, `--repository`, `--ticket` | Filter |
 | `--json`, `--csv` | For other programs |
 
 Attention, window and inputs add up across rows. Agent
@@ -80,25 +80,43 @@ All settings are optional. They go in
 | `timeZone` | Your computer's | Decides where a day starts |
 | `ticketPrefixes` | `[]` | For IDs such as `BAN-123` |
 | `ticketFromBranch` | `true` | Use the branch name for tickets |
-| `projects` | `[]` | Names and groups repositories |
+| `folders` | `[]` | Names folders that no longer exist |
 | `logDirs` | `[]` | More log folders to include |
 | `defaultReport` | `["--week"]` | Flags for plain `claudelog` |
 
 Set `CLAUDE_TIMELOG_DIR` to use another folder.
 
-### Projects
+### Repositories
 
 A turn belongs to the repository whose files it used most,
 or else to the one the session is in. Worktrees count as
-their main repository. Use `projects` to:
+their main repository. This needs no configuration.
 
-- **group repositories**:
-  `{ "repository": "acme-api", "project": "Acme" }`
-- **name folders that no longer exist**:
-  `{ "path": "/old/acme-", "repository": "acme-api" }`.
-  Every path that starts with `path` matches.
+The exception is a worktree that no longer exists when
+`claudelog backfill` runs. Name it in `folders`:
+`{ "path": "/old/acme-", "repository": "acme-api" }`.
+Every path that starts with `path` matches. Then run
+backfill again.
 
-Run `claudelog backfill` after changing this.
+### Groups (optional)
+
+If one product has several repositories, you can report
+them as one project:
+
+```bash
+claudelog group                             # list
+claudelog group add Acme acme-api acme-web
+claudelog group remove acme-web
+```
+
+Or use `/timelog:group` in Claude Code. The plugin keeps
+this in `groups.json`. It applies at once, also to old
+sessions.
+
+Groups show in `--by-project`, `--timesheet` and
+`--project`. The default report and `--by-repository`
+stay the same. Without groups, each repository is its own
+project.
 
 ### Tickets
 
@@ -126,6 +144,7 @@ stays.
   live/<date>.jsonl        from hooks
   history/<session>.jsonl  from transcripts
   import.json              result of the last backfill
+  groups.json              your groups, if you make any
 ```
 
 The format is described in [docs/SCHEMA.md](docs/SCHEMA.md).
@@ -136,7 +155,7 @@ combines them without counting time twice.
 
 Everything stays on your computer. Prompt text is read to
 decide who sent it and which ticket it names. It is never
-stored. Logs do contain project names, tickets and times.
+stored. Logs do contain repository names, tickets and times.
 
 ## Limits
 
@@ -145,6 +164,10 @@ stored. Logs do contain project names, tickets and times.
   this applies.
 - A silent stretch longer than the limit is not counted as
   agent time. Reports say how much was left out.
+
+## Problems and ideas
+
+Open an issue on GitHub.
 
 ## Licence
 

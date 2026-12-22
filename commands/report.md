@@ -22,7 +22,8 @@ Generate a timelog report using the arguments provided.
    - `--by-day`, `--by-project`, `--by-repository`,
      `--by-ticket`, `--by-model` (can be combined)
    - `--timesheet` for project and ticket
-   - `--project NAME` and `--ticket ID` to filter
+   - `--project NAME`, `--repository NAME` and
+     `--ticket ID` to filter
    - `--json` or `--csv`
 
 3. Present the output to the user.
