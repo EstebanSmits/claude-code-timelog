@@ -8,6 +8,20 @@ documented here. Format follows
 
 ## [Unreleased]
 
+### Added
+
+- Events hold the branch and every ticket a prompt names.
+  Run `claudelog backfill` to add them to old sessions.
+- `--by-branch`, and a note when a prompt names more than
+  one ticket.
+- `conformance/`: sample events and the report they must
+  give, for other tools that use the same format.
+
+### Fixed
+
+- Attention is right where a session was forked. It could
+  be a few minutes too high or too low.
+
 ## [0.4.0]
 
 Fork of [RemoteCTO/claude-code-timelog][up] 0.3.0.

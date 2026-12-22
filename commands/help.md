@@ -37,6 +37,7 @@ allowed-tools: ""
 | `--by-repository` | Group by repository |
 | `--by-ticket` | Group by ticket |
 | `--by-model` | Group by model |
+| `--by-branch` | Group by branch |
 | `--by-day` | Group by day |
 | `--timesheet` | Project → ticket breakdown |
 | `--from DATE` | Start (YYYY-MM-DD) |

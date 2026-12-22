@@ -48,6 +48,7 @@ describe('hook', () => {
     const e = JSON.parse(raw);
     assert.equal(e.repository, 'main-app');
     assert.equal(e.ticket, '#349');
+    assert.equal(e.branch, 'fix/349-login');
     assert.equal(e.actor, 'human');
   });
 

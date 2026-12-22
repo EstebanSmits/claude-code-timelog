@@ -60,7 +60,7 @@ Claude Code, use `/timelog:report` with the same flags.
 |------|--------|
 | `--week`, `--month` | This week (default) or month |
 | `--from`, `--to` | Dates, in your time zone |
-| `--by-day`, `--by-project`, `--by-repository`, `--by-ticket`, `--by-model` | Grouping. Can be combined |
+| `--by-day`, `--by-project`, `--by-repository`, `--by-ticket`, `--by-model`, `--by-branch` | Grouping. Can be combined |
 | `--timesheet` | Project and ticket |
 | `--project`, `--repository`, `--ticket` | Filter |
 | `--json`, `--csv` | For other programs |
@@ -149,13 +149,14 @@ stays.
 
 The format is described in [docs/SCHEMA.md](docs/SCHEMA.md).
 Other tools can write the same format, and `logDirs`
-combines them without counting time twice.
+combines them without counting time twice. Test files for
+that are in [conformance](conformance/README.md).
 
 ## Privacy
 
 Everything stays on your computer. Prompt text is read to
 decide who sent it and which ticket it names. It is never
-stored. Logs do contain repository names, tickets and times.
+stored. Logs do contain repository and branch names, tickets and times.
 
 ## Limits
 

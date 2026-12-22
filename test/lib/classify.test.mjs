@@ -2,6 +2,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   classifyPrompt,
+  referencesInText,
   ticketInBranch,
   ticketInText,
 } from '../../lib/classify.mjs';
@@ -55,6 +56,23 @@ describe('tickets in text', () => {
       assert.equal(ticketInText(text, c), want);
     });
   }
+
+  it('keeps every ticket a prompt names, once', () => {
+    const jira = config({ ticketPrefixes: ['BAN'] });
+    assert.deepEqual(
+      referencesInText(
+        '#42 and #51, see https://github.com/o/r/pull/51, ' +
+          'https://github.com/o/r/issues/7 and BAN-3 ban-3',
+        jira
+      ),
+      [
+        { type: 'ticket', id: 'BAN-3' },
+        { type: 'github-pr', id: '51', repository: 'o/r' },
+        { type: 'github-issue', id: '7', repository: 'o/r' },
+        { type: 'github', id: '42' },
+      ]
+    );
+  });
 
   it('accepts only the listed prefixes', () => {
     const jira = config({ ticketPrefixes: ['BAN'] });

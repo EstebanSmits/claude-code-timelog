@@ -136,7 +136,20 @@ describe('parseTranscript', () => {
       ]),
     ]);
     assert.equal(events[0].ticket, '#349');
+    assert.equal(events[0].branch, 'fix/349-x');
     assert.equal(events[1].ticket, null);
+    assert.equal(events[1].branch, null);
+  });
+
+  it('lists named tickets on the prompt only', async () => {
+    const events = await parse([
+      human(0, 'compare #42 with #51'),
+      reply(1),
+    ]);
+    assert.deepEqual(
+      events.map((e) => [e.ticket, e.references?.length]),
+      [['#42', 2], ['#42', undefined]]
+    );
   });
 
   it('treats subagent prompts as automated', async () => {

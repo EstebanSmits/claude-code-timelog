@@ -20,7 +20,7 @@ Generate a timelog report using the arguments provided.
    - `--week` (default) or `--month`
    - `--from YYYY-MM-DD` and `--to YYYY-MM-DD`
    - `--by-day`, `--by-project`, `--by-repository`,
-     `--by-ticket`, `--by-model` (can be combined)
+     `--by-ticket`, `--by-model`, `--by-branch` (can be combined)
    - `--timesheet` for project and ticket
    - `--project NAME`, `--repository NAME` and
      `--ticket ID` to filter

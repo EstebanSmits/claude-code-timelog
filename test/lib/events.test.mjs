@@ -8,6 +8,7 @@ import {
   readEvents,
   writeHistory,
 } from '../../lib/events.mjs';
+import { buildTimeline, summarise } from '../../lib/timeline.mjs';
 import { ev, tempDir } from '../helpers.mjs';
 
 const strip = ({ t: _t, ...e }) => e;
@@ -25,16 +26,24 @@ describe('mergeSources', () => {
     assert.equal(mergeSources(history, live).length, 3);
   });
 
-  it('keeps one copy of an event shared by sessions', () => {
-    const copy = { id: 'claude-code:u1' };
-    const merged = mergeSources(
-      [
-        ev(0, 'input', copy),
-        ev(0, 'input', { ...copy, session: 'fork' }),
-      ],
-      []
-    );
-    assert.equal(merged.length, 1);
+  it('counts a forked session once, in either order', () => {
+    const start = (session) => [
+      ev(0, 'input', { id: 'u1', session }),
+      ev(4, 'agent_activity', { id: 'u2', session }),
+    ];
+    const main = [...start('s1'), ev(10, 'input', { id: 'u3' })];
+    const fork = start('fork');
+    for (const history of [
+      [...main, ...fork],
+      [...fork, ...main],
+    ]) {
+      const t = summarise(
+        buildTimeline(mergeSources(history, []), 900000)
+      );
+      assert.equal(t.inputs, 2);
+      assert.equal(t.agent_s, 240);
+      assert.equal(t.attention_s, 360);
+    }
   });
 });
 

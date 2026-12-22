@@ -8,7 +8,12 @@
 
 import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { classifyPrompt, ticketInBranch, ticketInText } from '../lib/classify.mjs';
+import {
+  classifyPrompt,
+  referencesInText,
+  ticketInBranch,
+  ticketInText,
+} from '../lib/classify.mjs';
 import { TIMELOG_DIR, loadConfig } from '../lib/config.mjs';
 import { appendLive } from '../lib/events.mjs';
 import {
@@ -37,6 +42,7 @@ function buildEvent(input, config, now = new Date()) {
     turn: input.prompt_id,
     ...kind,
     repository,
+    branch: branchOf(input.cwd),
     model: input.model,
     source: 'live',
     quality: 'observed',
@@ -49,9 +55,11 @@ function buildEvent(input, config, now = new Date()) {
     // Hooks do not say who sent a prompt.
     event.quality = 'inferred';
     fromText = ticketInText(c.text, config);
+    const named = referencesInText(c.text, config);
+    if (named.length) event.references = named;
   }
   event.ticket =
-    fromText || ticketInBranch(branchOf(input.cwd), config);
+    fromText || ticketInBranch(event.branch, config);
   if (event.ticket) {
     event.ticket_source = fromText ? 'prompt' : 'branch';
   }
